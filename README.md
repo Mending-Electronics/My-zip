@@ -1,6 +1,6 @@
 # ZIP — jeu de logique
 
-Recréation en Flutter du jeu ZIP de LinkedIn.
+Recréation en Flutter du jeu ZIP de LinkedIn, joyable sur Android, Web et Linux.
 
 ## Jouer
 

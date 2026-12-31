@@ -70,10 +70,14 @@ jobs:
                 echo "Could not find the previous commit $PUSH_BEFORE." >&2
                 exit 1
               fi
-              previous_manifest_version="$(
-                git show "$PUSH_BEFORE:my_zip/pubspec.yaml" |
-                  sed -n 's/^version: *\([^[:space:]]*\).*/\1/p'
-              )"
+              # The pubspec may not exist yet in the previous commit
+              # (e.g. first push importing the app into the repo).
+              if git cat-file -e "$PUSH_BEFORE:my_zip/pubspec.yaml" 2>/dev/null; then
+                previous_manifest_version="$(
+                  git show "$PUSH_BEFORE:my_zip/pubspec.yaml" |
+                    sed -n 's/^version: *\([^[:space:]]*\).*/\1/p'
+                )"
+              fi
             fi
 
             current_release_version="${manifest_version%%+*}"
@@ -160,15 +164,6 @@ jobs:
           - platform: linux
             runner: ubuntu-24.04
             artifact: my_zip/build/linux/x64/release/bundle/
-          - platform: windows
-            runner: windows-latest
-            artifact: my_zip/build/windows/x64/runner/Release/
-          - platform: macos
-            runner: macos-latest
-            artifact: my_zip/build/macos/Build/Products/Release/my_zip.app
-          - platform: ios
-            runner: macos-latest
-            artifact: my_zip/build/ios/iphoneos/Runner.app
           - platform: web
             runner: ubuntu-24.04
             artifact: my_zip/build/web/
@@ -195,7 +190,6 @@ jobs:
           java-version: '17'
       - run: flutter pub get
       - name: Build release
-        if: matrix.platform != 'ios'
         shell: bash
         env:
           APP_VERSION: ${{ needs.version.outputs.version }}
@@ -203,19 +197,6 @@ jobs:
           APP_RELEASE_CHANNEL: ${{ needs.version.outputs.channel }}
         run: |
           flutter build ${{ matrix.platform }} --release \
-            --build-name="$APP_BUILD_NAME" \
-            --build-number="$GITHUB_RUN_NUMBER" \
-            --dart-define="APP_VERSION=$APP_VERSION" \
-            --dart-define="APP_RELEASE_CHANNEL=$APP_RELEASE_CHANNEL" \
-            --dart-define="APP_REPOSITORY=$GITHUB_REPOSITORY"
-      - name: Build iOS release without code signing
-        if: matrix.platform == 'ios'
-        env:
-          APP_VERSION: ${{ needs.version.outputs.version }}
-          APP_BUILD_NAME: ${{ needs.version.outputs.build_name }}
-          APP_RELEASE_CHANNEL: ${{ needs.version.outputs.channel }}
-        run: |
-          flutter build ios --release --no-codesign \
             --build-name="$APP_BUILD_NAME" \
             --build-number="$GITHUB_RUN_NUMBER" \
             --dart-define="APP_VERSION=$APP_VERSION" \
