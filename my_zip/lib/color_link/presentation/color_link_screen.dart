@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/app_theme.dart';
 import '../domain/ai.dart';
 import '../domain/board.dart';
 import '../domain/solver.dart';
@@ -11,7 +12,6 @@ import 'board_painter.dart';
 /// Phases of a Color Link match.
 enum _Phase { playing, aiThinking, aiProving, humanProof, roundOver }
 
-const Color _bg = Color(0xFF121212);
 const int _proofTimeLimit = 90;
 
 /// Color Link game screen: human vs AI, best-of-3 rounds, IMPOSSIBLE
@@ -111,6 +111,7 @@ class _ColorLinkScreenState extends State<ColorLinkScreen> {
 
   void _passTurn() {
     setState(() {
+      _phase = _Phase.playing;
       _humanTurn = !_humanTurn;
       _piecesToPlace = 2;
       _placedThisTurn = 0;
@@ -637,9 +638,9 @@ class _ColorLinkScreenState extends State<ColorLinkScreen> {
     final allPaths = <int, List<int>>{..._proofPaths, ..._aiShownPaths};
 
     return Scaffold(
-      backgroundColor: _bg,
+      backgroundColor: zipBackground,
       appBar: AppBar(
-        backgroundColor: _bg,
+        backgroundColor: zipBackground,
         foregroundColor: Colors.white,
         title: const Text(
           'Color Link',
@@ -662,23 +663,31 @@ class _ColorLinkScreenState extends State<ColorLinkScreen> {
         child: Column(
           children: [
             _buildScoreBar(),
-            if (_message != null)
-              Padding(
+            // Fixed-height message area: the board must not jump when a
+            // message appears or disappears.
+            SizedBox(
+              height: 44,
+              child: Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 16,
                   vertical: 6,
                 ),
-                child: Text(
-                  _message!,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: _phase == _Phase.humanProof
-                        ? Colors.orangeAccent
-                        : Colors.white70,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
+                child: _message == null
+                    ? null
+                    : Text(
+                        _message!,
+                        textAlign: TextAlign.center,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: _phase == _Phase.humanProof
+                              ? Colors.orangeAccent
+                              : Colors.white70,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
               ),
+            ),
             Expanded(
               child: Center(
                 child: LayoutBuilder(
