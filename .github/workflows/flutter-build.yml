@@ -154,6 +154,13 @@ jobs:
 
   build:
     needs: [test, version]
+    # Skip the expensive matrix build when the version did not change.
+    # Pull requests still build so artifacts can be inspected.
+    if: >-
+      ${{
+        needs.version.outputs.should_release == 'true' ||
+        github.event_name == 'pull_request'
+      }}
     strategy:
       fail-fast: false
       matrix:
@@ -239,7 +246,15 @@ jobs:
             echo "No Flutter build artifacts were downloaded." >&2
             exit 1
           }
+          # The Android APK is distributed directly — no zip needed.
+          for apk in release-assets/flutter-apk/*.apk; do
+            [ -f "$apk" ] || continue
+            cp "$apk" "release-assets/my_zip-${RELEASE_TAG}.apk"
+          done
           for artifact_dir in release-assets/flutter-*; do
+            name="$(basename "$artifact_dir")"
+            # flutter-apk only contains the APK already copied above.
+            [ "$name" = "flutter-apk" ] && continue
             if [ -d "$artifact_dir" ]; then
               zip -r "${artifact_dir}-${RELEASE_TAG}.zip" "$artifact_dir"
             fi
@@ -270,4 +285,6 @@ jobs:
           generate_release_notes: true
           draft: false
           prerelease: ${{ contains(needs.version.outputs.tag, '-') }}
-          files: release-assets/*.zip
+          files: |
+            release-assets/*.zip
+            release-assets/*.apk
