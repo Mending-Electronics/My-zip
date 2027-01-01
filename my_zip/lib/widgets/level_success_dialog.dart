@@ -65,7 +65,7 @@ class _LevelSuccessDialogState extends State<LevelSuccessDialog> {
     return AlertDialog(
       title: const Text('Niveau réussi !', textAlign: TextAlign.center),
       shape: RoundedRectangleBorder(
-        side: const BorderSide(color: zipAccent, width: 2),
+        side: const BorderSide(color: zipMint, width: 2),
         borderRadius: BorderRadius.circular(16),
       ),
       content: Column(
@@ -80,11 +80,16 @@ class _LevelSuccessDialogState extends State<LevelSuccessDialog> {
               const SizedBox(width: 8),
               Text('Niveau suivant dans $_countdown s'),
               const SizedBox(width: 8),
+            ],
+          ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
               IconButton(
                 onPressed: _stop,
                 style: IconButton.styleFrom(
-                  backgroundColor: zipPauseRed,
-                  foregroundColor: Colors.white,
+                  backgroundColor: zipError,
+                  foregroundColor: zipLight,
                 ),
                 icon: const Icon(Icons.stop),
                 tooltip: 'Arrêter',

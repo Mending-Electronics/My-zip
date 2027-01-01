@@ -50,6 +50,7 @@ class _ZipGameScreenState extends State<ZipGameScreen> {
     _persistLevel(_currentLevelNumber);
     _resetPath();
     _loadTimes();
+    _startTimer();
   }
 
   Future<void> _persistLevel(int levelNumber) async {
@@ -74,7 +75,9 @@ class _ZipGameScreenState extends State<ZipGameScreen> {
       }
       if (!mounted) return;
       setState(() {
-        _completedTimes.addAll(times);
+        _completedTimes
+          ..clear()
+          ..addAll(times);
         _isLoadingTimes = false;
       });
     } on Exception catch (error) {
@@ -84,7 +87,6 @@ class _ZipGameScreenState extends State<ZipGameScreen> {
         _isLoadingTimes = false;
       });
     }
-    if (mounted) _startTimer();
   }
 
   Future<void> _saveTime(int levelNumber, int seconds) async {
@@ -363,17 +365,23 @@ class _ZipGameScreenState extends State<ZipGameScreen> {
             icon: const Icon(Icons.history),
             tooltip: 'Temps réalisés',
             onPressed: () {
-              Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => LevelTimesPage(
-                    completedTimes: Map<int, List<int>>.from(
-                      _completedTimes.map(
-                        (level, times) => MapEntry(level, List.of(times)),
+              Navigator.of(context)
+                  .push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => LevelTimesPage(
+                        completedTimes: Map<int, List<int>>.from(
+                          _completedTimes.map(
+                            (level, times) => MapEntry(level, List.of(times)),
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-                ),
-              );
+                  )
+                  // Reload scores when coming back (e.g. after a reset or a
+                  // replayed level) so records stay in sync.
+                  .then((_) {
+                    if (mounted) unawaited(_loadTimes());
+                  });
             },
           ),
           IconButton(
@@ -426,7 +434,9 @@ class _ZipGameScreenState extends State<ZipGameScreen> {
                             ),
                             Statistic(
                               icon: Icons.emoji_events,
-                              label: bestTime == null ? '--:--' : formatTime(bestTime),
+                              label: bestTime == null
+                                  ? '--:--'
+                                  : formatTime(bestTime),
                               color: zipLight,
                             ),
                             Statistic(
@@ -447,7 +457,7 @@ class _ZipGameScreenState extends State<ZipGameScreen> {
                             style: TextStyle(
                               color: _feedbackMessage == null
                                   ? zipLight.withValues(alpha: 0.7)
-                                  : Colors.orangeAccent,
+                                  : zipWarning,
                               fontWeight: FontWeight.bold,
                             ),
                           ),

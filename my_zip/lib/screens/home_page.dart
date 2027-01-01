@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -5,8 +7,8 @@ import '../app/app_theme.dart';
 import '../services/app_version_widget.dart';
 import 'game_screen.dart';
 
-/// Welcome screen shown at launch. The play button resumes the player's
-/// last reached level (persisted by [ZipGameScreen]).
+/// Welcome screen shown at launch. The play button opens the first level not
+/// completed yet (highest recorded level + 1).
 class ZipHomePage extends StatefulWidget {
   const ZipHomePage({super.key});
 
@@ -15,21 +17,32 @@ class ZipHomePage extends StatefulWidget {
 }
 
 class _ZipHomePageState extends State<ZipHomePage> {
-  int _lastLevel = 1;
+  int _nextLevel = 1;
   bool _loaded = false;
 
   @override
   void initState() {
     super.initState();
-    _loadLastLevel();
+    _loadNextLevel();
   }
 
-  Future<void> _loadLastLevel() async {
+  /// The play button targets the first level not completed yet: the highest
+  /// level with a recorded time, plus one (level 1 when nothing is finished).
+  Future<void> _loadNextLevel() async {
     try {
       final prefs = await SharedPreferences.getInstance();
+      var highestCompleted = 0;
+      for (final key in prefs.getKeys()) {
+        if (!key.startsWith('level_times_')) continue;
+        final level = int.tryParse(key.substring('level_times_'.length));
+        final times = prefs.getStringList(key) ?? const <String>[];
+        if (level != null && level > 0 && times.isNotEmpty) {
+          highestCompleted = math.max(highestCompleted, level);
+        }
+      }
       if (!mounted) return;
       setState(() {
-        _lastLevel = prefs.getInt('last_level') ?? 1;
+        _nextLevel = highestCompleted + 1;
         _loaded = true;
       });
     } on Exception {
@@ -40,7 +53,7 @@ class _ZipHomePageState extends State<ZipHomePage> {
   void _play() {
     Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(
-        builder: (_) => ZipGameScreen(initialLevelNumber: _lastLevel),
+        builder: (_) => ZipGameScreen(initialLevelNumber: _nextLevel),
       ),
     );
   }
@@ -105,7 +118,9 @@ class _ZipHomePageState extends State<ZipHomePage> {
                   ),
                   icon: const Icon(Icons.play_arrow),
                   label: Text(
-                    _lastLevel > 1 ? 'Jouer — Niveau $_lastLevel' : 'Jouer',
+                    _nextLevel > 1
+                        ? 'Jouer — Niveau $_nextLevel'
+                        : 'Jouer',
                   ),
                 ),
                 const SizedBox(height: 32),
