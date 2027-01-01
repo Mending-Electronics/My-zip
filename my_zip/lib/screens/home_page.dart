@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../app/app_theme.dart';
+import '../color_link/presentation/color_link_screen.dart';
 import '../services/app_version_widget.dart';
 import 'game_screen.dart';
 
@@ -93,11 +94,15 @@ class _ZipHomePageState extends State<ZipHomePage> {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  'Reliez les chiffres dans l’ordre en remplissant la grille.',
+                  'Jouer à :',
+                  style: TextStyle(
+                    color: zipLight,
+                    fontSize: 24,
+                    fontWeight: FontWeight.w500,
+                  ),
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: zipLight.withValues(alpha: 0.75)),
                 ),
-                const SizedBox(height: 40),
+                const SizedBox(height: 12),
                 FilledButton.icon(
                   onPressed: _loaded ? _play : null,
                   style: FilledButton.styleFrom(
@@ -118,10 +123,36 @@ class _ZipHomePageState extends State<ZipHomePage> {
                   ),
                   icon: const Icon(Icons.play_arrow),
                   label: Text(
-                    _nextLevel > 1
-                        ? 'Jouer — Niveau $_nextLevel'
-                        : 'Jouer',
+                    _nextLevel > 1 ? 'ZIP — Niveau $_nextLevel' : 'ZIP',
                   ),
+                ),
+                const SizedBox(height: 16),
+                OutlinedButton.icon(
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const ColorLinkScreen(),
+                      ),
+                    );
+                  },
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: zipMint,
+                    side: const BorderSide(color: zipMint),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 28,
+                      vertical: 14,
+                    ),
+                    textStyle: const TextStyle(
+                      fontFamily: 'Fredoka',
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                  icon: const Icon(Icons.play_arrow),
+                  label: const Text('Color Link'),
                 ),
                 const SizedBox(height: 32),
                 const AppVersionWidget(),

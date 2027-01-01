@@ -13,6 +13,7 @@ import '../widgets/board_painter.dart';
 import '../widgets/celebration_overlay.dart';
 import '../widgets/level_success_dialog.dart';
 import '../widgets/statistic.dart';
+import 'home_page.dart';
 import 'level_times_page.dart';
 
 /// Main game screen: renders the ZIP board, handles pan gestures to draw the
@@ -330,6 +331,52 @@ class _ZipGameScreenState extends State<ZipGameScreen> {
     _loadLevel(_currentLevelNumber + 1);
   }
 
+  void _showRules() {
+    showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Règles — ZIP'),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: const [
+              Text(
+                '• Tracez un chemin en glissant à partir du point 1.',
+              ),
+              SizedBox(height: 8),
+              Text(
+                '• Reliez les chiffres dans l’ordre (1 → 2 → 3 …) en cases adjacentes.',
+              ),
+              SizedBox(height: 8),
+              Text(
+                '• Remplissez TOUTE la grille : le chemin doit passer par chaque case exactement une fois.',
+              ),
+              SizedBox(height: 8),
+              Text(
+                '• Le dernier chiffre doit se trouver sur la toute dernière case du parcours.',
+              ),
+              SizedBox(height: 8),
+              Text(
+                '• Les murs bloquent le tracé ; repassez sur la case précédente pour revenir en arrière.',
+              ),
+              SizedBox(height: 8),
+              Text(
+                '• Un mauvais chiffre réinitialise le parcours — mais le chrono continue.',
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Compris'),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   void dispose() {
     _timer?.cancel();
@@ -344,13 +391,19 @@ class _ZipGameScreenState extends State<ZipGameScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        leading: Padding(
-          padding: const EdgeInsets.only(left: 6),
-          // child: CircleAvatar(
-          //   radius: 12,
-          //   backgroundColor: zipAccent,
-          //   backgroundImage: const AssetImage('assets/icons/favicon.png'),
-          // ),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          tooltip: 'Retour à l’accueil',
+          onPressed: () {
+            if (Navigator.of(context).canPop()) {
+              Navigator.of(context).pop();
+            } else {
+              // Arrived via pushReplacement from the home page: go back to it.
+              Navigator.of(context).pushReplacement(
+                MaterialPageRoute<void>(builder: (_) => const ZipHomePage()),
+              );
+            }
+          },
         ),
         title: Text(
           'Niveau $_currentLevelNumber',
@@ -361,6 +414,11 @@ class _ZipGameScreenState extends State<ZipGameScreen> {
         ),
         centerTitle: true,
         actions: [
+          IconButton(
+            icon: const Icon(Icons.help_outline),
+            tooltip: 'Règles',
+            onPressed: _showRules,
+          ),
           IconButton(
             icon: const Icon(Icons.history),
             tooltip: 'Temps réalisés',
