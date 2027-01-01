@@ -1,6 +1,7 @@
 # ZIP — jeu de logique
 
 Recréation en Flutter du jeu ZIP de LinkedIn, joyable sur Android, Web et Linux.
+BONUS : le jeu "Color Link" (issu de la finale de la saison 3 de *The Devil's Plan: Dead Again*), en mode 1 joueur contre l'appareil.
 
 ![Dart](https://img.shields.io/badge/Dart-0175C2?logo=dart&logoColor=white)
 ![Flutter](https://img.shields.io/badge/Flutter-02569B?logo=flutter&logoColor=white)
