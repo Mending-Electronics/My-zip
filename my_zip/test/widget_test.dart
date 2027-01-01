@@ -253,7 +253,7 @@ void main() {
     await tester.pumpWidget(const ZipGameApp());
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Jouer'));
+    await tester.tap(find.text('ZIP'));
     await tester.pumpAndSettle();
 
     expect(find.text('Niveau 1'), findsOneWidget);
@@ -299,7 +299,7 @@ void main() {
       SharedPreferences.setMockInitialValues({});
       await tester.pumpWidget(const ZipGameApp());
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Jouer'));
+      await tester.tap(find.text('ZIP'));
       await tester.pumpAndSettle();
 
       final level = LevelGenerator.generate(1);
