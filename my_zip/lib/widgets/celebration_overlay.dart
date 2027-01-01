@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:audioplayers/audioplayers.dart';
 import 'package:lottie/lottie.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -52,6 +53,7 @@ class _CelebrationOverlayState extends State<CelebrationOverlay> {
   Duration _centerDuration = Duration.zero;
   Timer? _timer;
   bool _finished = false;
+  final AudioPlayer _audioPlayer = AudioPlayer();
 
   /// Centerpiece animation: trophy only for a real record, otherwise an
   /// animal reflecting the player's speed.
@@ -101,8 +103,25 @@ class _CelebrationOverlayState extends State<CelebrationOverlay> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    unawaited(_playSuccessSound());
+  }
+
+  Future<void> _playSuccessSound() async {
+    try {
+      await _audioPlayer.play(
+        AssetSource('sounds/sound_success_01.mp3'),
+      );
+    } catch (_) {
+      // Audio is best-effort: never block the celebration on playback errors.
+    }
+  }
+
+  @override
   void dispose() {
     _timer?.cancel();
+    _audioPlayer.dispose();
     super.dispose();
   }
 
