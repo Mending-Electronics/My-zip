@@ -93,9 +93,17 @@ class LevelTimesPage extends StatelessWidget {
                     children: [
                       const Icon(Icons.emoji_events, color: zipMint, size: 20),
                       const SizedBox(width: 4),
-                      Text(
-                        formatTime(best),
-                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(
+                          minWidth: 70,
+                        ), // Ajuste cette valeur selon la taille de ta police
+                        child: Text(
+                          formatTime(best),
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                          ),
+                        ),
                       ),
                       const SizedBox(width: 12),
                       IconButton(

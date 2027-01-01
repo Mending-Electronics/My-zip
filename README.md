@@ -2,6 +2,9 @@
 
 Recréation en Flutter du jeu ZIP de LinkedIn, joyable sur Android, Web et Linux.
 
+![Dart](https://img.shields.io/badge/Dart-0175C2?logo=dart&logoColor=white)
+![Flutter](https://img.shields.io/badge/Flutter-02569B?logo=flutter&logoColor=white)
+
 ## Jouer
 
 Depuis la racine du projet :
